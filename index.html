@@ -271,7 +271,8 @@ kbd{font-family:var(--ui);font-size:11px;background:var(--sunk);border-radius:4p
       <div class="stats" id="stats"></div>
       <div class="missed" id="missed" hidden><h3>Worth another look</h3><ol id="misslist"></ol></div>
       <div class="go">
-        <button class="cta" id="again">Go again</button>
+        <button class="cta" id="redo" hidden>Redo the ones I missed</button>
+        <button class="ghost" id="again">Go again</button>
         <button class="ghost" id="home2">Change the deck</button>
       </div>
     </div>
@@ -376,6 +377,13 @@ $('start').addEventListener('click',function(){
   show('play'); render(); window.scrollTo({top:0});
 });
 $('again').addEventListener('click',function(){$('start').click()});
+$('redo').addEventListener('click',function(){
+  if(!S.last||!S.last.length)return;
+  clearInterval(S.tick); if($('clock'))$('clock').hidden=true;
+  S.q=shuffle(S.last.map(function(d){return {d:d,r:rec(d.id)}}));
+  S.i=0;S.right=0;S.miss=[];
+  show('play'); render(); window.scrollTo({top:0});
+});
 $('home2').addEventListener('click',function(){paintDecks();paintReady();show('home');window.scrollTo({top:0})});
 $('leave').addEventListener('click',finish);
 $('reset').addEventListener('click',function(){P={items:{}};save();paintDecks();paintReady()});
@@ -541,6 +549,7 @@ function finish(){
     ml.appendChild(li);
   });
   $('missed').hidden = !S.miss.length;
+  S.last=S.miss.slice(); $('redo').hidden=!S.miss.length; $('again').className=S.miss.length?'ghost':'cta';
   paintDecks(); paintReady(); show('done'); window.scrollTo({top:0});
 }
 
